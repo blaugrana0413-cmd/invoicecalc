@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvoiceCalc｜源泉徴収 計算・消費税 逆算 手取り・請求書 金額 計算 ツール（フリーランス無料）</title>
+  <meta name="description" content="フリーランス・個人事業主向けの消費税・源泉徴収（10.21%／100万円超20.42%自動判定）一発計算ツール。税抜から振込額の算出、手取りからの税抜逆算、税込から10%・8%・混合消費税の逆算、端数処理切替、請求書用テキストの1クリックコピーに対応。完全無料・ローカル動作。">
+  <meta name="keywords" content="源泉徴収 計算, 消費税 逆算 手取り, 請求書 金額 計算 ツール, 10.21%, 20.42%, フリーランス 請求書 計算, 消費税 10% 8% 混合, Net to Gross Calculator, Withholding Tax Calculator">
+  <meta property="og:title" content="InvoiceCalc｜フリーランス向け 消費税・源泉徴収 一発計算ツール">
+  <meta property="og:description" content="税抜→振込額、手取り→税抜逆算、税込→10%/8%/混合消費税逆算をリアルタイム計算。100万円超20.42%自動判定＆端数処理対応。完全無料・ローカル動作。">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4JBQRB5E9M"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4JBQRB5E9M');
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 10px 26px rgba(15, 23, 42, 0.1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-name {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--primary-border);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      user-select: none;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.3rem, 2.7vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.32;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(120deg, #0f766e 0%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 5px;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .mode-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      padding: 11px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .mode-tab-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .mode-tab-sub {
+      font-size: 0.72rem;
+      opacity: 0.82;
+      font-weight: 500;
+    }
+
+    .mode-tab:hover:not(.active) {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+
+    /* Calculator Two-Column Grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid var(--primary-border);
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .amount-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .currency-suffix {
+      position: absolute;
+      right: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    input.amount-input {
+      width: 100%;
+      padding: 13px 42px 13px 34px;
+      font-family: var(--font-sans);
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: #fcfdff;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input.amount-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      background: #ffffff;
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .quick-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .quick-btn.clear {
+      background: #fff;
+      color: var(--rose);
+      border-color: #fecdd3;
+    }
+
+    .quick-btn.clear:hover {
+      background: var(--rose-soft);
+    }
+
+    /* Segmented Controls */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-group.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Toggle Switch Box */
+    .option-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switch-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .switch-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .switch-desc {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .sub-options {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Result Panel */
+    .hero-result {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.22);
+    }
+
+    .hero-result-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-result-value {
+      font-size: clamp(1.85rem, 3.8vw, 2.35rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero-result-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .tier-alert {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 0.79rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .note-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    /* Breakdown List */
+    .breakdown {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .breakdown-row.subtotal {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+
+    .breakdown-row.negative .breakdown-val {
+      color: var(--rose);
+    }
+
+    .breakdown-row.total {
+      background: var(--primary-soft);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .breakdown-row.total .breakdown-val {
+      color: var(--primary);
+    }
+
+    .breakdown-key {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .breakdown-row.total .breakdown-key,
+    .breakdown-row.subtotal .breakdown-key {
+      color: var(--text);
+    }
+
+    .rate-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .breakdown-val {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Copy Action Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-copy-main {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 0.93rem;
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-copy-main:hover:not(:disabled) {
+      background: var(--blue-hover);
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.32);
+    }
+
+    .copy-preview {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* CTA Section (Related Tools) */
+    .cta-section {
+      margin-top: 24px;
+      margin-bottom: 26px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .cta-header {
+      margin-bottom: 16px;
+    }
+
+    .cta-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cta-subtitle {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+
+    .cta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .cta-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .cta-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #5eead4;
+    }
+
+    .cta-card-top {
+      margin-bottom: 14px;
+    }
+
+    .cta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .cta-tag.teal {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .cta-tag.purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .cta-tag.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .cta-card-lead {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+      line-height: 1.45;
+    }
+
+    .cta-card-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 6px;
+    }
+
+    .cta-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .cta-card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-subtle);
+    }
+
+    .cta-card:hover .cta-card-link {
+      text-decoration: underline;
+    }
+
+    /* Knowledge / SEO Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.91rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 0.81rem;
+      color: var(--text-light);
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-grid,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .privacy-badge {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .header-inner {
+        padding: 10px 14px;
+      }
+
+      .container {
+        padding: 18px 14px 48px;
+      }
+
+      .card {
+        padding: 16px 14px;
+      }
+
+      .mode-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .mode-tab {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 10px 14px;
+        text-align: left;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="brand" aria-label="InvoiceCalc Home">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="12" y2="14"></line>
+            <line x1="8" y1="18" x2="12" y2="18"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">InvoiceCalc</span>
+          <span class="brand-sub" data-i18n="brandSub">消費税・源泉徴収 一発計算ツール</span>
+        </div>
+      </a>
+
+      <div class="header-right">
+        <span class="privacy-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span data-i18n="localBadge">完全ローカル処理・サーバー送信なし</span>
+        </span>
+
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" id="btnLangJa">JP</button>
+          <button type="button" class="lang-btn" id="btnLangEn">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <h1 data-i18n="heroTitle">フリーランス向け <span class="highlight">源泉徴収・消費税 逆算</span>＆請求書 金額 計算 ツール</h1>
+      <p class="hero-desc" data-i18n="heroDesc">税抜からの請求額・振込額計算、希望の手取り額からの税抜逆算、税込金額からの10%・8%・混合消費税の逆算をリアルタイム算出。10.21%／100万円超20.42%の自動判定や端数処理切替にも対応しています。</p>
+    </section>
+
+    <!-- Mode Switch Tabs -->
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="mode-tab active" id="tabForward" role="tab" aria-selected="true" data-mode="forward">
+        <span class="mode-tab-title" data-i18n="tabForwardTitle">税抜 → 請求額・振込額</span>
+        <span class="mode-tab-sub" data-i18n="tabForwardSub">消費税＋源泉徴収を計算</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabNetToGross" role="tab" aria-selected="false" data-mode="net2gross">
+        <span class="mode-tab-title" data-i18n="tabNetTitle">手取り → 税抜金額を逆算</span>
+        <span class="mode-tab-sub" data-i18n="tabNetSub">希望振込額から逆算</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabTaxReverse" role="tab" aria-selected="false" data-mode="taxreverse">
+        <span class="mode-tab-title" data-i18n="tabTaxTitle">税込 → 税抜・消費税逆算</span>
+        <span class="mode-tab-sub" data-i18n="tabTaxSub">10% / 8% / 混合に対応</span>
+      </button>
+    </div>
+
+    <!-- Calculator Grid -->
+    <div class="calc-grid">
+      <!-- LEFT: Input & Options Card -->
+      <section class="card" aria-label="Calculator Inputs">
+        <h2 class="card-title">
+          <span class="card-title-left">
+            <span class="step-badge">1</span>
+            <span id="inputCardHeading" data-i18n="inputHeadingForward">金額と計算条件を入力</span>
+          </span>
+        </h2>
+
+        <!-- Single Amount Input (Used in Mode 1, Mode 2, and Mode 3 non-mixed) -->
+        <div class="field" id="singleAmountField">
+          <label class="field-label" for="mainAmount">
+            <span id="mainAmountLabel" data-i18n="lblExclAmount">税抜金額（本体価格）</span>
+            <span class="field-hint" data-i18n="hintYen">半角・全角・カンマOK</span>
+          </label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">¥</span>
+            <input type="text" inputmode="numeric" id="mainAmount" class="amount-input" value="100000" placeholder="100000" autocomplete="off">
+            <span class="currency-suffix" data-i18n="yenUnit">円</span>
+          </div>
+          <div class="quick-btns">
+            <button type="button" class="quick-btn" data-add="10000" data-i18n="qAdd10k">+1万</button>
+            <button type="button" class="quick-btn" data-add="50000" data-i18n="qAdd50k">+5万</button>
+            <button type="button" class="quick-btn" data-add="100000" data-i18n="qAdd100k">+10万</button>
+            <button type="button" class="quick-btn" data-add="1000000" data-i18n="qAdd1m">+100万</button>
+            <button type="button" class="quick-btn clear" id="btnClearMain" data-i18n="btnClear">クリア</button>
+          </div>
+        </div>
+
+        <!-- Mode 3: Tax Reverse Type Selector (10% / 8% / Mixed) -->
+        <div class="field hidden" id="reverseTaxTypeField">
+          <div class="field-label">
+            <span data-i18n="lblRevTaxType">逆算する消費税率</span>
+          </div>
+          <div class="seg-group" id="revTaxTypeSeg">
+            <button type="button" class="seg-btn active" data-revtype="10" data-i18n="revType10">10%のみ</button>
+            <button type="button" class="seg-btn" data-revtype="8" data-i18n="revType8">8%のみ（軽減）</button>
+            <button type="button" class="seg-btn" data-revtype="mixed" data-i18n="revTypeMixed">10%・8% 混合</button>
+          </div>
+        </div>
+
+        <!-- Mode 3 Mixed Inputs -->
+        <div class="hidden" id="mixedAmountFields">
+          <div class="field">
+            <label class="field-label" for="mixedAmount10">
+              <span data-i18n="lblMixed10">10%対象の税込金額</span>
+              <span class="field-hint">10%</span>
+            </label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">¥</span>
+              <input type="text" inputmode="numeric" id="mixedAmount10" class="amount-input" value="11000" placeholder="0" autocomplete="off">
+              <span class="currency-suffix" data-i18n="yenUnit">円</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="mixedAmount8">
+              <span data-i18n="lblMixed8">8%対象（軽減税率）の税込金額</span>
+              <span class="field-hint">8%</span>
+            </label>
+            <div class="amount-input-wrap">
+              <span class="currency-prefix">¥</span>
+              <input type="text" inputmode="numeric" id="mixedAmount8" class="amount-input" value="5400" placeholder="0" autocomplete="off">
+              <span class="currency-suffix" data-i18n="yenUnit">円</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tax Rate Selector (Used in Mode 1 & Mode 2) -->
+        <div class="field" id="stdTaxRateField">
+          <div class="field-label">
+            <span data-i18n="lblTaxRate">消費税率</span>
+          </div>
+          <div class="seg-group" id="taxRateSeg">
+            <button type="button" class="seg-btn active" data-rate="10" data-i18n="rate10">10%（標準）</button>
+            <button type="button" class="seg-btn" data-rate="8" data-i18n="rate8">8%（軽減）</button>
+            <button type="button" class="seg-btn" data-rate="0" data-i18n="rate0">0%（非課税等）</button>
+          </div>
+        </div>
+
+        <!-- Withholding Tax Box (Used in Mode 1 & Mode 2) -->
+        <div class="option-box" id="withholdingBox">
+          <div class="switch-row">
+            <div class="switch-label">
+              <span class="switch-title" data-i18n="lblWithholding">源泉徴収あり（10.21%）</span>
+              <span class="switch-desc" data-i18n="descWithholding">報酬・原稿料・デザイン料等の源泉徴収を差引</span>
+            </div>
+            <label class="switch" aria-label="Toggle Withholding Tax">
+              <input type="checkbox" id="optWithholding" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="sub-options" id="withholdingSubOpts">
+            <label class="check-row">
+              <input type="checkbox" id="optOver1M" checked>
+              <span data-i18n="optOver1M">100万円超は超過分を20.42%で自動計算（国税庁ルール）</span>
+            </label>
+
+            <div>
+              <div class="field-label" style="margin-bottom: 5px; font-size: 0.78rem;">
+                <span data-i18n="lblWtTarget">源泉徴収の計算対象</span>
+              </div>
+              <div class="seg-group cols-2" id="wtTargetSeg">
+                <button type="button" class="seg-btn active" data-target="excl" data-i18n="wtTargetExcl">税抜金額（原則）</button>
+                <button type="button" class="seg-btn" data-target="incl" data-i18n="wtTargetIncl">税込金額</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rounding Method -->
+        <div class="field">
+          <div class="field-label">
+            <span data-i18n="lblRounding">端数処理（1円未満）</span>
+          </div>
+          <div class="seg-group" id="roundingSeg">
+            <button type="button" class="seg-btn active" data-round="floor" data-i18n="roundFloor">切り捨て</button>
+            <button type="button" class="seg-btn" data-round="round" data-i18n="roundHalf">四捨五入</button>
+            <button type="button" class="seg-btn" data-round="ceil" data-i18n="roundCeil">切り上げ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Result & Copy Card -->
+      <section class="card" aria-label="Calculation Results">
+        <h2 class="card-title">
+          <span class="card-title-left">
+            <span class="step-badge">2</span>
+            <span data-i18n="resultHeading">計算結果・内訳</span>
+          </span>
+          <span class="rate-pill" id="activeRulePill">切り捨て</span>
+        </h2>
+
+        <!-- Hero Primary Number -->
+        <div class="hero-result">
+          <div class="hero-result-label">
+            <span id="heroResultLabel">お振込額（差引ご請求額）</span>
+          </div>
+          <div class="hero-result-value" id="heroResultValue">¥99,790</div>
+          <div class="hero-result-sub" id="heroResultSub">税込 110,000円 − 源泉徴収 10,210円</div>
+        </div>
+
+        <!-- Dynamic Alerts (Over 1M 20.42% / Reverse Rounding Diff) -->
+        <div class="tier-alert hidden" id="tierAlert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="tierAlertText">100万円超の超過分20.42%ルールが適用されています</span>
+        </div>
+
+        <div class="note-alert hidden" id="reverseNoteAlert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top: 1px;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span id="reverseNoteText"></span>
+        </div>
+
+        <!-- Breakdown Table -->
+        <div class="breakdown" id="breakdownContainer"></div>
+
+        <!-- 1-Click Copy Button -->
+        <button type="button" class="btn btn-copy-main" id="btnCopyBreakdown">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span data-i18n="btnCopyBreakdown">計算内訳を1クリックコピー（請求書・メール用）</span>
+        </button>
+
+        <!-- Copy Text Preview -->
+        <div class="copy-preview" id="copyPreview"></div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- CTA SECTION: Related Tools (High Priority) -->
+    <!-- ========================================== -->
+    <section class="cta-section" aria-label="Related Tools">
+      <div class="cta-header">
+        <h2 class="cta-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+          </svg>
+          <span data-i18n="ctaHeading">この計算結果を活用できる関連ツール</span>
+        </h2>
+        <p class="cta-subtitle" data-i18n="ctaSubheading">請求書PDF作成・領収書整理・確定申告の自動化までワンストップで効率化</p>
+      </div>
+
+      <div class="cta-grid">
+        <!-- Card 1: Invoice PDF Maker -->
+        <a href="https://blaugrana0413-cmd.github.io/invoice-maker/" target="_blank" rel="noopener noreferrer" class="cta-card" data-cta="invoice_maker">
+          <div class="cta-card-top">
+            <span class="cta-tag teal" data-i18n="ctaTagFree">無料Webツール</span>
+            <p class="cta-card-lead" data-i18n="ctaLead1">この金額でそのまま請求書PDFを作りたい場合</p>
+            <h3 class="cta-card-name" data-i18n="ctaName1">登録不要・請求書PDFメーカー</h3>
+            <p class="cta-card-desc" data-i18n="ctaDesc1">インボイス登録番号・源泉徴収・振込先に対応した綺麗な請求書PDFを、アカウント登録不要・ブラウザ完結ですぐに発行できます。</p>
+          </div>
+          <span class="cta-card-link">
+            <span data-i18n="ctaLinkOpen">ツールを開く</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </span>
+        </a>
+
+        <!-- Card 2: Gmail Receipt GAS Kit -->
+        <a href="https://cocreation-lab.booth.pm/items/9303160" target="_blank" rel="noopener noreferrer" class="cta-card" data-cta="gmail_receipt_gas">
+          <div class="cta-card-top">
+            <span class="cta-tag purple" data-i18n="ctaTagKit">自動化キット（BOOTH）</span>
+            <p class="cta-card-lead" data-i18n="ctaLead2">Gmailから領収書を自動収集して確定申告を楽にしたい場合</p>
+            <h3 class="cta-card-name" data-i18n="ctaName2">Gmail領収書自動収集GASキット</h3>
+            <p class="cta-card-desc" data-i18n="ctaDesc2">毎月届く領収書・請求書PDFメールをGmailから自動抽出してGoogleドライブへ整理。経費精算や確定申告の手間を劇的に削減します。</p>
+          </div>
+          <span class="cta-card-link">
+            <span data-i18n="ctaLinkBooth">BOOTHで詳細を見る</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </span>
+        </a>
+
+        <!-- Card 3: Automation Hub -->
+        <a href="https://blaugrana0413-cmd.github.io/automation/" target="_blank" rel="noopener noreferrer" class="cta-card" data-cta="automation_hub">
+          <div class="cta-card-top">
+            <span class="cta-tag blue" data-i18n="ctaTagHub">無料ツール一覧</span>
+            <p class="cta-card-lead" data-i18n="ctaLead3">他の無料ツール一覧をチェックしたい場合</p>
+            <h3 class="cta-card-name">Co Creation Lab Automation Hub</h3>
+            <p class="cta-card-desc" data-i18n="ctaDesc3">フリーランスやスモールビジネスの実務・AI活用を効率化する、ブラウザ完結の無料ミニツール群をまとめて公開しています。</p>
+          </div>
+          <span class="cta-card-link">
+            <span data-i18n="ctaLinkHub">ツール一覧を見る</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Practical Reference Info (SEO & User Help) -->
+    <section class="info-grid" aria-label="Tax Calculation Guide">
+      <div class="info-card">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          <span data-i18n="info1Title">源泉徴収税（10.21% / 20.42%）のルール</span>
+        </h3>
+        <p data-i18n="info1Desc">1回の支払額が100万円以下は「10.21%」、100万円を超える場合は「超過分×20.42%＋102,100円」で計算します。請求書で本体価格と消費税を明確に区分している場合、原則として税抜金額が計算対象となります。</p>
+      </div>
+      <div class="info-card">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          <span data-i18n="info2Title">手取り額からの逆算も1円単位で検証</span>
+        </h3>
+        <p data-i18n="info2Desc">「手取り10万円にしたいときの税抜請求額は？」といった逆算時、端数処理によって生じやすい1円ズレを順計算で自動検証。請求書に記載すべき正確な税抜金額を即座に提示します。</p>
+      </div>
+      <div class="info-card">
+        <h3>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span data-i18n="info3Title">インボイス混合税率対応＆完全ローカル</span>
+        </h3>
+        <p data-i18n="info3Desc">税込金額から10%・8%それぞれの消費税額を逆算する混合モードも搭載。すべての計算はブラウザ内で完結し、金額データがサーバーに送信されることはありません。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p style="margin: 0 0 6px;">
+      <strong>InvoiceCalc</strong> — <span data-i18n="footerTagline">消費税・源泉徴収 一発計算ツール（Sales Tax & Withholding Calculator）</span>
+    </p>
+    <p style="margin: 0 0 6px; font-size: 0.75rem;" data-i18n="footerDisclaimer">
+      ※計算結果は一般的な税率・端数処理に基づく参考値です。実際の税務処理は取引先との契約条件や税理士・国税庁の最新ガイドラインをご確認ください。
+    </p>
+    <p style="margin: 0;">
+      <span data-i18n="footerPrivacy">100% Client-Side • Zero Data Upload</span> |
+      <a href="https://blaugrana0413-cmd.github.io/automation/" target="_blank" rel="noopener noreferrer">Co Creation Lab Automation Hub</a>
+    </p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+       * i18n Dictionary (JP / EN)
+       * ========================================================= */
+      const I18N = {
+        ja: {
+          pageTitle: 'InvoiceCalc｜源泉徴収 計算・消費税 逆算 手取り・請求書 金額 計算 ツール（フリーランス無料）',
+          brandSub: '消費税・源泉徴収 一発計算ツール',
+          localBadge: '完全ローカル処理・サーバー送信なし',
+          heroTitle: 'フリーランス向け <span class="highlight">源泉徴収・消費税 逆算</span>＆請求書 金額 計算 ツール',
+          heroDesc: '税抜からの請求額・振込額計算、希望の手取り額からの税抜逆算、税込金額からの10%・8%・混合消費税の逆算をリアルタイム算出。10.21%／100万円超20.42%の自動判定や端数処理切替にも対応しています。',
+          tabForwardTitle: '税抜 → 請求額・振込額',
+          tabForwardSub: '消費税＋源泉徴収を計算',
+          tabNetTitle: '手取り → 税抜金額を逆算',
+          tabNetSub: '希望振込額から逆算',
+          tabTaxTitle: '税込 → 税抜・消費税逆算',
+          tabTaxSub: '10% / 8% / 混合に対応',
+          inputHeadingForward: '金額と計算条件を入力',
+          inputHeadingNet: '希望の手取り（振込額）を入力',
+          inputHeadingTax: '税込金額と税率を入力',
+          lblExclAmount: '税抜金額（本体価格）',
+          lblNetAmount: '希望の手取り金額（お振込額）',
+          lblInclAmount: '税込金額（合計）',
+          hintYen: '半角・全角・カンマOK',
+          yenUnit: '円',
+          qAdd10k: '+1万',
+          qAdd50k: '+5万',
+          qAdd100k: '+10万',
+          qAdd1m: '+100万',
+          btnClear: 'クリア',
+          lblRevTaxType: '逆算する消費税率',
+          revType10: '10%のみ',
+          revType8: '8%のみ（軽減）',
+          revTypeMixed: '10%・8% 混合',
+          lblMixed10: '10%対象の税込金額',
+          lblMixed8: '8%対象（軽減税率）の税込金額',
+          lblTaxRate: '消費税率',
+          rate10: '10%（標準）',
+          rate8: '8%（軽減）',
+          rate0: '0%（非課税等）',
+          lblWithholding: '源泉徴収あり（10.21%）',
+          descWithholding: '報酬・原稿料・デザイン料等の源泉徴収を差引',
+          optOver1M: '100万円超は超過分を20.42%で自動計算（国税庁ルール）',
+          lblWtTarget: '源泉徴収の計算対象',
+          wtTargetExcl: '税抜金額（原則）',
+          wtTargetIncl: '税込金額',
+          lblRounding: '端数処理（1円未満）',
+          roundFloor: '切り捨て',
+          roundHalf: '四捨五入',
+          roundCeil: '切り上げ',
+          resultHeading: '計算結果・内訳',
+          btnCopyBreakdown: '計算内訳を1クリックコピー（請求書・メール用）',
+          ctaHeading: 'この計算結果を活用できる関連ツール',
+          ctaSubheading: '請求書PDF作成・領収書整理・確定申告の自動化までワンストップで効率化',
+          ctaTagFree: '無料Webツール',
+          ctaTagKit: '自動化キット（BOOTH）',
+          ctaTagHub: '無料ツール一覧',
+          ctaLead1: 'この金額でそのまま請求書PDFを作りたい場合',
+          ctaName1: '登録不要・請求書PDFメーカー',
+          ctaDesc1: 'インボイス登録番号・源泉徴収・振込先に対応した綺麗な請求書PDFを、アカウント登録不要・ブラウザ完結ですぐに発行できます。',
+          ctaLead2: 'Gmailから領収書を自動収集して確定申告を楽にしたい場合',
+          ctaName2: 'Gmail領収書自動収集GASキット',
+          ctaDesc2: '毎月届く領収書・請求書PDFメールをGmailから自動抽出してGoogleドライブへ整理。経費精算や確定申告の手間を劇的に削減します。',
+          ctaLead3: '他の無料ツール一覧をチェックしたい場合',
+          ctaDesc3: 'フリーランスやスモールビジネスの実務・AI活用を効率化する、ブラウザ完結の無料ミニツール群をまとめて公開しています。',
+          ctaLinkOpen: 'ツールを開く',
+          ctaLinkBooth: 'BOOTHで詳細を見る',
+          ctaLinkHub: 'ツール一覧を見る',
+          info1Title: '源泉徴収税（10.21% / 20.42%）のルール',
+          info1Desc: '1回の支払額が100万円以下は「10.21%」、100万円を超える場合は「超過分×20.42%＋102,100円」で計算します。請求書で本体価格と消費税を明確に区分している場合、原則として税抜金額が計算対象となります。',
+          info2Title: '手取り額からの逆算も1円単位で検証',
+          info2Desc: '「手取り10万円にしたいときの税抜請求額は？」といった逆算時、端数処理によって生じやすい1円ズレを順計算で自動検証。請求書に記載すべき正確な税抜金額を即座に提示します。',
+          info3Title: 'インボイス混合税率対応＆完全ローカル',
+          info3Desc: '税込金額から10%・8%それぞれの消費税額を逆算する混合モードも搭載。すべての計算はブラウザ内で完結し、金額データがサーバーに送信されることはありません。',
+          footerTagline: 'フリーランス・個人事業主向け 消費税・源泉徴収 一発計算ツール',
+          footerDisclaimer: '※計算結果は一般的な税率・端数処理に基づく参考値です。実際の税務処理は取引先との契約条件や税理士・国税庁の最新ガイドラインをご確認ください。',
+          footerPrivacy: '完全ローカル動作・サーバー送信なし',
+          // Dynamic labels
+          resPayableLabel: 'お振込額（差引ご請求額）',
+          resRequiredExclLabel: '必要な税抜請求額（本体価格）',
+          resTotalExclLabel: '税抜金額（本体価格）',
+          resTotalExclMixedLabel: '税抜金額 合計',
+          rowExcl: '税抜金額（本体）',
+          rowTax: '消費税',
+          rowIncl: '税込金額（小計）',
+          rowWt: '源泉徴収税',
+          rowNet: 'お振込額（ご請求額）',
+          rowIncl10: '10%対象 税込金額',
+          rowExcl10: '10%対象 税抜金額',
+          rowTax10: '10%対象 消費税',
+          rowIncl8: '8%対象 税込金額',
+          rowExcl8: '8%対象 税抜金額',
+          rowTax8: '8%対象 消費税',
+          rowInclTotal: '税込合計',
+          rowExclTotal: '税抜合計',
+          rowTaxTotal: '消費税合計',
+          tierAppliedMsg: (base) => `100万円超のため超過分（${fmtNum(base - 1000000)}円）に20.42%を自動適用中`,
+          reverseExactSub: (net) => `この税抜金額で請求すると、お振込額はぴったり ${fmtYen(net, 'ja')} になります`,
+          reverseDiffNote: (target, actual, diff) => `端数処理の都合上、ぴったり ${fmtYen(target, 'ja')} になる整数値がないため、目標額以上となる最小の税抜金額（実際のお振込額：${fmtYen(actual, 'ja')} / +${fmtNum(diff)}円）を表示しています。`,
+          forwardSub: (incl, wt, hasWt) => hasWt ? `税込 ${fmtYen(incl, 'ja')} − 源泉徴収 ${fmtYen(wt, 'ja')}` : `消費税込みのご請求総額（源泉徴収なし）`,
+          taxRevSub: (gross, tax) => `税込 ${fmtYen(gross, 'ja')} のうち消費税 ${fmtYen(tax, 'ja')}`,
+          copyHeaderForward: '【お見積り・ご請求内訳】',
+          copyHeaderNet: '【手取り逆算・ご請求内訳】',
+          copyHeaderTax: '【消費税逆算内訳】',
+          toastCopied: '計算内訳をクリップボードにコピーしました！そのまま請求書やメールに貼り付けできます',
+          toastCopyFail: 'コピーに失敗しました。ブラウザの権限をご確認ください'
+        },
+        en: {
+          pageTitle: 'InvoiceCalc | Sales Tax, Withholding Tax & Net-to-Gross Calculator (Free)',
+          brandSub: 'Sales Tax / Withholding / Net-to-Gross',
+          localBadge: '100% Local • No Server Upload',
+          heroTitle: 'Instant <span class="highlight">Sales Tax, Withholding & Net-to-Gross</span> Invoice Calculator',
+          heroDesc: 'Calculate tax-included totals & withholding tax (10.21% / 20.42% over ¥1M), reverse-calculate required gross fee from target net payout, or split tax-included totals into net + 10%/8%/mixed consumption tax.',
+          tabForwardTitle: 'Excl. Tax → Net Payout',
+          tabForwardSub: 'Sales Tax + Withholding',
+          tabNetTitle: 'Net Payout → Gross Fee',
+          tabNetSub: 'Reverse Net-to-Gross',
+          tabTaxTitle: 'Incl. Tax → Tax Split',
+          tabTaxSub: '10% / 8% / Mixed Tax',
+          inputHeadingForward: 'Enter Base Amount & Tax Rules',
+          inputHeadingNet: 'Enter Target Net Payout',
+          inputHeadingTax: 'Enter Tax-Included Amount',
+          lblExclAmount: 'Subtotal (Excluding Tax)',
+          lblNetAmount: 'Target Net Payout (Take-Home)',
+          lblInclAmount: 'Total Amount (Including Tax)',
+          hintYen: 'Commas supported',
+          yenUnit: 'JPY',
+          qAdd10k: '+10k',
+          qAdd50k: '+50k',
+          qAdd100k: '+100k',
+          qAdd1m: '+1M',
+          btnClear: 'Clear',
+          lblRevTaxType: 'Tax Rate Mode',
+          revType10: '10% Standard',
+          revType8: '8% Reduced',
+          revTypeMixed: '10% & 8% Mixed',
+          lblMixed10: '10% Tax-Included Amount',
+          lblMixed8: '8% Reduced Tax-Included Amount',
+          lblTaxRate: 'Sales / Consumption Tax Rate',
+          rate10: '10% (Standard)',
+          rate8: '8% (Reduced)',
+          rate0: '0% (Tax Exempt)',
+          lblWithholding: 'Withholding Tax (10.21%)',
+          descWithholding: 'Deduct freelancer withholding tax from invoice payout',
+          optOver1M: 'Auto-apply 20.42% on portion exceeding ¥1,000,000 (Japan NTA rule)',
+          lblWtTarget: 'Withholding Tax Base',
+          wtTargetExcl: 'Subtotal (Standard)',
+          wtTargetIncl: 'Tax-Included Total',
+          lblRounding: 'Rounding Method',
+          roundFloor: 'Round Down',
+          roundHalf: 'Round Half Up',
+          roundCeil: 'Round Up',
+          resultHeading: 'Breakdown & Summary',
+          btnCopyBreakdown: '1-Click Copy Breakdown (For Invoice / Email)',
+          ctaHeading: 'Related Free & Automation Tools',
+          ctaSubheading: 'Create PDF invoices, automate receipt collection, and streamline freelance admin',
+          ctaTagFree: 'Free Web Tool',
+          ctaTagKit: 'Automation Kit (BOOTH)',
+          ctaTagHub: 'Free Tool Directory',
+          ctaLead1: 'Ready to turn these numbers into a PDF invoice?',
+          ctaName1: 'No-Signup Invoice PDF Maker',
+          ctaDesc1: 'Generate clean, compliant Japanese/business PDF invoices with tax & withholding fields right in your browser — no account required.',
+          ctaLead2: 'Want to auto-collect Gmail receipts for tax filing?',
+          ctaName2: 'Gmail Receipt Auto-Collector GAS Kit',
+          ctaDesc2: 'Automatically extract receipt & invoice PDFs from Gmail into Google Drive to save hours on monthly bookkeeping and tax returns.',
+          ctaLead3: 'Explore more free micro-tools',
+          ctaDesc3: 'Browse our full suite of browser-based, zero-upload automation tools for freelancers and small businesses.',
+          ctaLinkOpen: 'Open Tool',
+          ctaLinkBooth: 'View on BOOTH',
+          ctaLinkHub: 'Browse All Tools',
+          info1Title: 'Withholding Tax (10.21% / 20.42%)',
+          info1Desc: 'For freelance payouts in Japan, 10.21% applies up to ¥1,000,000 and 20.42% applies to the portion above ¥1,000,000. When tax is itemized separately, withholding is calculated on the pre-tax subtotal.',
+          info2Title: 'Exact Net-to-Gross Reverse Verification',
+          info2Desc: 'Reverse calculation automatically verifies surrounding integer subtotals with forward math so rounding never leaves you ¥1 short on your actual bank transfer.',
+          info3Title: 'Mixed 10%/8% Split & 100% Local',
+          info3Desc: 'Supports invoice-compliant mixed tax-rate reverse splits (10% standard + 8% reduced). All calculations run locally in your browser with zero server transmission.',
+          footerTagline: 'Sales Tax, Withholding Tax & Net-to-Gross Calculator',
+          footerDisclaimer: 'Note: Results are for reference based on standard tax & rounding rules. Please confirm final figures with your client agreement or tax advisor.',
+          footerPrivacy: '100% Client-Side • Zero Data Upload',
+          // Dynamic labels
+          resPayableLabel: 'Net Payout (Amount to Transfer)',
+          resRequiredExclLabel: 'Required Pre-Tax Invoice Subtotal',
+          resTotalExclLabel: 'Subtotal (Excluding Tax)',
+          resTotalExclMixedLabel: 'Total Subtotal (Excl. Tax)',
+          rowExcl: 'Subtotal (Excl. Tax)',
+          rowTax: 'Sales Tax',
+          rowIncl: 'Tax-Included Total',
+          rowWt: 'Withholding Tax',
+          rowNet: 'Net Payout (Transfer)',
+          rowIncl10: '10% Tax-Incl. Amount',
+          rowExcl10: '10% Excl. Tax',
+          rowTax10: '10% Tax Amount',
+          rowIncl8: '8% Tax-Incl. Amount',
+          rowExcl8: '8% Excl. Tax',
+          rowTax8: '8% Tax Amount',
+          rowInclTotal: 'Total (Incl. Tax)',
+          rowExclTotal: 'Total (Excl. Tax)',
+          rowTaxTotal: 'Total Sales Tax',
+          tierAppliedMsg: (base) => `20.42% tier active for ¥${fmtNum(base - 1000000)} over ¥1,000,000`,
+          reverseExactSub: (net) => `Billing this subtotal yields an exact net payout of ${fmtYen(net, 'en')}`,
+          reverseDiffNote: (target, actual, diff) => `Due to rounding, no integer subtotal yields exactly ${fmtYen(target, 'en')}. Showing the smallest subtotal reaching at least your target (Actual payout: ${fmtYen(actual, 'en')} / +¥${fmtNum(diff)}).`,
+          forwardSub: (incl, wt, hasWt) => hasWt ? `Incl. Tax ${fmtYen(incl, 'en')} − Withholding ${fmtYen(wt, 'en')}` : `Total invoice amount (No withholding tax)`,
+          taxRevSub: (gross, tax) => `Includes ${fmtYen(tax, 'en')} sales tax out of ${fmtYen(gross, 'en')}`,
+          copyHeaderForward: '[Invoice Calculation Breakdown]',
+          copyHeaderNet: '[Net-to-Gross Invoice Breakdown]',
+          copyHeaderTax: '[Tax-Included Reverse Breakdown]',
+          toastCopied: 'Calculation breakdown copied! Ready to paste into invoices or emails.',
+          toastCopyFail: 'Copy failed. Please check browser clipboard permissions.'
+        }
+      };
+
+      /* =========================================================
+       * Formatting & Math Helpers
+       * ========================================================= */
+      function fmtNum(n) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function fmtYen(n, lang) {
+        const sign = n < 0 ? '-' : '';
+        const absStr = fmtNum(Math.abs(n));
+        return lang === 'ja' ? `${sign}${absStr}円` : `${sign}¥${absStr}`;
+      }
+
+      function fmtHeroYen(n, lang) {
+        const sign = n < 0 ? '-' : '';
+        const absStr = fmtNum(Math.abs(n));
+        return lang === 'ja' ? `${sign}${absStr} 円` : `${sign}¥${absStr}`;
+      }
+
+      function parseNumericInput(str) {
+        if (!str) return 0;
+        // Convert full-width digits to half-width, remove commas & non-digits
+        const half = String(str)
+          .replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+          .replace(/[^0-9]/g, '');
+        if (!half) return 0;
+        // Cap at 12 digits (up to 999,999,999,999) for layout & precision safety
+        const capped = half.slice(0, 12);
+        const val = parseInt(capped, 10);
+        return Number.isFinite(val) ? val : 0;
+      }
+
+      function applyRounding(val, mode) {
+        const EPS = 1e-9;
+        if (mode === 'floor') return Math.floor(val + EPS);
+        if (mode === 'ceil') return Math.ceil(val - EPS);
+        return Math.round(val + EPS);
+      }
+
+      /* =========================================================
+       * Core Financial Calculation Engine
+       * ========================================================= */
+      function calcWithholding(baseAmount, enabled, autoOver1M, rounding) {
+        if (!enabled || baseAmount <= 0) {
+          return { amount: 0, rateLabel: '0%', isOver1M: false };
+        }
+        if (autoOver1M && baseAmount > 1000000) {
+          // NTA rule: 100万円以下 10.21% (= 102,100円) + 超過分 20.42%
+          const raw = 102100 + (baseAmount - 1000000) * 0.2042;
+          return {
+            amount: applyRounding(raw, rounding),
+            rateLabel: '10.21% / 20.42%',
+            isOver1M: true
+          };
+        }
+        const raw = baseAmount * 0.1021;
+        return {
+          amount: applyRounding(raw, rounding),
+          rateLabel: '10.21%',
+          isOver1M: false
+        };
+      }
+
+      function calcForward(subtotal, taxRate, wtEnabled, autoOver1M, wtTarget, rounding) {
+        const tax = applyRounding(subtotal * (taxRate / 100), rounding);
+        const taxIncl = subtotal + tax;
+        const wtBase = wtTarget === 'incl' ? taxIncl : subtotal;
+        const wt = calcWithholding(wtBase, wtEnabled, autoOver1M, rounding);
+        const net = taxIncl - wt.amount;
+        return {
+          subtotal,
+          taxRate,
+          tax,
+          taxIncl,
+          wtBase,
+          wtAmount: wt.amount,
+          wtRateLabel: wt.rateLabel,
+          isOver1M: wt.isOver1M,
+          net
+        };
+      }
+
+      function calcNetToGross(targetNet, taxRate, wtEnabled, autoOver1M, wtTarget, rounding) {
+        if (targetNet <= 0) {
+          return {
+            ...calcForward(0, taxRate, wtEnabled, autoOver1M, wtTarget, rounding),
+            targetNet: 0,
+            exactMatch: true,
+            diff: 0
+          };
+        }
+
+        const t = taxRate / 100;
+        let estSubtotal = 0;
+
+        if (!wtEnabled) {
+          estSubtotal = targetNet / (1 + t);
+        } else if (wtTarget === 'excl') {
+          // Check threshold at subtotal = 1,000,000
+          const netAt1M = 1000000 * (1 + t) - 102100;
+          if (autoOver1M && targetNet > netAt1M) {
+            estSubtotal = (targetNet - 102100) / (1 + t - 0.2042);
+          } else {
+            estSubtotal = targetNet / (1 + t - 0.1021);
+          }
+        } else {
+          // wtTarget === 'incl': solve for gross G first
+          const netAtGross1M = 1000000 - 102100;
+          let estGross;
+          if (autoOver1M && targetNet > netAtGross1M) {
+            estGross = (targetNet - 102100) / (1 - 0.2042);
+          } else {
+            estGross = targetNet / (1 - 0.1021);
+          }
+          estSubtotal = estGross / (1 + t);
+        }
+
+        const center = Math.max(0, Math.round(estSubtotal));
+        const start = Math.max(0, center - 15);
+        const end = center + 15;
+
+        let exactResult = null;
+        let minAboveResult = null;
+
+        for (let cand = start; cand <= end; cand++) {
+          const res = calcForward(cand, taxRate, wtEnabled, autoOver1M, wtTarget, rounding);
+          if (res.net === targetNet) {
+            exactResult = res;
+            break;
+          }
+          if (res.net > targetNet && (!minAboveResult || res.net < minAboveResult.net)) {
+            minAboveResult = res;
+          }
+        }
+
+        const chosen = exactResult || minAboveResult || calcForward(center, taxRate, wtEnabled, autoOver1M, wtTarget, rounding);
+        return {
+          ...chosen,
+          targetNet,
+          exactMatch: chosen.net === targetNet,
+          diff: chosen.net - targetNet
+        };
+      }
+
+      function calcTaxReverseSingle(gross, taxRate, rounding) {
+        // Invoice-compliant tax extraction: tax = gross * rate / (100 + rate)
+        const tax = applyRounding((gross * taxRate) / (100 + taxRate), rounding);
+        const subtotal = gross - tax;
+        return { gross, taxRate, subtotal, tax };
+      }
+
+      /* =========================================================
+       * State & DOM Elements
+       * ========================================================= */
+      const state = {
+        lang: 'ja',
+        mode: 'forward', // 'forward' | 'net2gross' | 'taxreverse'
+        taxRate: 10,     // 10 | 8 | 0
+        revTaxType: '10', // '10' | '8' | 'mixed'
+        wtEnabled: true,
+        autoOver1M: true,
+        wtTarget: 'excl', // 'excl' | 'incl'
+        rounding: 'floor', // 'floor' | 'round' | 'ceil'
+        lastCopyText: ''
+      };
+
+      const el = {
+        btnLangJa: document.getElementById('btnLangJa'),
+        btnLangEn: document.getElementById('btnLangEn'),
+        modeTabs: document.querySelectorAll('.mode-tab'),
+        inputCardHeading: document.getElementById('inputCardHeading'),
+
+        singleAmountField: document.getElementById('singleAmountField'),
+        mainAmountLabel: document.getElementById('mainAmountLabel'),
+        mainAmount: document.getElementById('mainAmount'),
+        quickBtns: document.querySelectorAll('.quick-btn[data-add]'),
+        btnClearMain: document.getElementById('btnClearMain'),
+
+        reverseTaxTypeField: document.getElementById('reverseTaxTypeField'),
+        revTaxTypeBtns: document.querySelectorAll('#revTaxTypeSeg .seg-btn'),
+        mixedAmountFields: document.getElementById('mixedAmountFields'),
+        mixedAmount10: document.getElementById('mixedAmount10'),
+        mixedAmount8: document.getElementById('mixedAmount8'),
+
+        stdTaxRateField: document.getElementById('stdTaxRateField'),
+        taxRateBtns: document.querySelectorAll('#taxRateSeg .seg-btn'),
+
+        withholdingBox: document.getElementById('withholdingBox'),
+        optWithholding: document.getElementById('optWithholding'),
+        withholdingSubOpts: document.getElementById('withholdingSubOpts'),
+        optOver1M: document.getElementById('optOver1M'),
+        wtTargetBtns: document.querySelectorAll('#wtTargetSeg .seg-btn'),
+
+        roundingBtns: document.querySelectorAll('#roundingSeg .seg-btn'),
+
+        activeRulePill: document.getElementById('activeRulePill'),
+        heroResultLabel: document.getElementById('heroResultLabel'),
+        heroResultValue: document.getElementById('heroResultValue'),
+        heroResultSub: document.getElementById('heroResultSub'),
+        tierAlert: document.getElementById('tierAlert'),
+        tierAlertText: document.getElementById('tierAlertText'),
+        reverseNoteAlert: document.getElementById('reverseNoteAlert'),
+        reverseNoteText: document.getElementById('reverseNoteText'),
+        breakdownContainer: document.getElementById('breakdownContainer'),
+        btnCopyBreakdown: document.getElementById('btnCopyBreakdown'),
+        copyPreview: document.getElementById('copyPreview'),
+
+        toast: document.getElementById('toast'),
+        toastMsg: document.getElementById('toastMsg')
+      };
+
+      let toastTimer = null;
+
+      /* =========================================================
+       * Helpers: GA4, Toast, Clipboard
+       * ========================================================= */
+      function trackEvent(eventName, params = {}) {
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', eventName, params);
+          }
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        el.toastMsg.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 2800);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      /* =========================================================
+       * Render Logic
+       * ========================================================= */
+      function buildBreakdownRow(label, valueStr, pillText = '', extraClass = '') {
+        const div = document.createElement('div');
+        div.className = 'breakdown-row' + (extraClass ? ' ' + extraClass : '');
+
+        const keySpan = document.createElement('span');
+        keySpan.className = 'breakdown-key';
+        keySpan.textContent = label;
+        if (pillText) {
+          const pill = document.createElement('span');
+          pill.className = 'rate-pill';
+          pill.textContent = pillText;
+          keySpan.appendChild(pill);
+        }
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'breakdown-val';
+        valSpan.textContent = valueStr;
+
+        div.appendChild(keySpan);
+        div.appendChild(valSpan);
+        return div;
+      }
+
+      function syncVisibilityForMode() {
+        const d = I18N[state.lang];
+        const isForward = state.mode === 'forward';
+        const isNet = state.mode === 'net2gross';
+        const isRev = state.mode === 'taxreverse';
+        const isMixed = isRev && state.revTaxType === 'mixed';
+
+        el.singleAmountField.classList.toggle('hidden', isMixed);
+        el.reverseTaxTypeField.classList.toggle('hidden', !isRev);
+        el.mixedAmountFields.classList.toggle('hidden', !isMixed);
+        el.stdTaxRateField.classList.toggle('hidden', isRev);
+        el.withholdingBox.classList.toggle('hidden', isRev);
+
+        el.withholdingSubOpts.classList.toggle('hidden', !state.wtEnabled);
+
+        if (isForward) {
+          el.inputCardHeading.textContent = d.inputHeadingForward;
+          el.mainAmountLabel.textContent = d.lblExclAmount;
+        } else if (isNet) {
+          el.inputCardHeading.textContent = d.inputHeadingNet;
+          el.mainAmountLabel.textContent = d.lblNetAmount;
+        } else {
+          el.inputCardHeading.textContent = d.inputHeadingTax;
+          el.mainAmountLabel.textContent = d.lblInclAmount;
+        }
+      }
+
+      function updateCalculation() {
+        const d = I18N[state.lang];
+        const L = state.lang;
+
+        // Rounding pill label
+        const roundLabels = { floor: d.roundFloor, round: d.roundHalf, ceil: d.roundCeil };
+        el.activeRulePill.textContent = roundLabels[state.rounding];
+
+        el.tierAlert.classList.add('hidden');
+        el.reverseNoteAlert.classList.add('hidden');
+        el.breakdownContainer.innerHTML = '';
+
+        let copyLines = [];
+        let hasValidAmount = false;
+
+        if (state.mode === 'forward') {
+          const subtotal = parseNumericInput(el.mainAmount.value);
+          hasValidAmount = subtotal > 0;
+          const res = calcForward(
+            subtotal,
+            state.taxRate,
+            state.wtEnabled,
+            state.autoOver1M,
+            state.wtTarget,
+            state.rounding
+          );
+
+          el.heroResultLabel.textContent = d.resPayableLabel;
+          el.heroResultValue.textContent = fmtHeroYen(res.net, L);
+          el.heroResultSub.textContent = d.forwardSub(res.taxIncl, res.wtAmount, state.wtEnabled);
+
+          if (res.isOver1M) {
+            el.tierAlert.classList.remove('hidden');
+            el.tierAlertText.textContent = d.tierAppliedMsg(res.wtBase);
+          }
+
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowExcl, fmtYen(res.subtotal, L)));
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowTax, fmtYen(res.tax, L), `${res.taxRate}%`));
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowIncl, fmtYen(res.taxIncl, L), '', 'subtotal'));
+          if (state.wtEnabled) {
+            const targetPill = state.wtTarget === 'incl'
+              ? `${res.wtRateLabel} (${L === 'ja' ? '税込対象' : 'on Incl.'})`
+              : res.wtRateLabel;
+            el.breakdownContainer.appendChild(
+              buildBreakdownRow(d.rowWt, `-${fmtYen(res.wtAmount, L)}`, targetPill, 'negative')
+            );
+          }
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowNet, fmtYen(res.net, L), '', 'total'));
+
+          copyLines = [
+            d.copyHeaderForward,
+            `${d.rowExcl}：${fmtYen(res.subtotal, L)}`,
+            `${d.rowTax}（${res.taxRate}%）：${fmtYen(res.tax, L)}`,
+            `${d.rowIncl}：${fmtYen(res.taxIncl, L)}`
+          ];
+          if (state.wtEnabled) {
+            copyLines.push(`${d.rowWt}（${res.wtRateLabel}）：-${fmtYen(res.wtAmount, L)}`);
+          }
+          copyLines.push('-------------------------');
+          copyLines.push(`${d.rowNet}：${fmtYen(res.net, L)}`);
+
+        } else if (state.mode === 'net2gross') {
+          const targetNet = parseNumericInput(el.mainAmount.value);
+          hasValidAmount = targetNet > 0;
+          const res = calcNetToGross(
+            targetNet,
+            state.taxRate,
+            state.wtEnabled,
+            state.autoOver1M,
+            state.wtTarget,
+            state.rounding
+          );
+
+          el.heroResultLabel.textContent = d.resRequiredExclLabel;
+          el.heroResultValue.textContent = fmtHeroYen(res.subtotal, L);
+          el.heroResultSub.textContent = d.reverseExactSub(res.net);
+
+          if (res.isOver1M) {
+            el.tierAlert.classList.remove('hidden');
+            el.tierAlertText.textContent = d.tierAppliedMsg(res.wtBase);
+          }
+          if (!res.exactMatch && targetNet > 0) {
+            el.reverseNoteAlert.classList.remove('hidden');
+            el.reverseNoteText.textContent = d.reverseDiffNote(targetNet, res.net, res.diff);
+          }
+
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowExcl, fmtYen(res.subtotal, L), '', 'total'));
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowTax, fmtYen(res.tax, L), `${res.taxRate}%`));
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowIncl, fmtYen(res.taxIncl, L), '', 'subtotal'));
+          if (state.wtEnabled) {
+            el.breakdownContainer.appendChild(
+              buildBreakdownRow(d.rowWt, `-${fmtYen(res.wtAmount, L)}`, res.wtRateLabel, 'negative')
+            );
+          }
+          el.breakdownContainer.appendChild(buildBreakdownRow(d.rowNet, fmtYen(res.net, L), '', 'subtotal'));
+
+          copyLines = [
+            d.copyHeaderNet,
+            `${d.rowExcl}：${fmtYen(res.subtotal, L)}`,
+            `${d.rowTax}（${res.taxRate}%）：${fmtYen(res.tax, L)}`,
+            `${d.rowIncl}：${fmtYen(res.taxIncl, L)}`
+          ];
+          if (state.wtEnabled) {
+            copyLines.push(`${d.rowWt}（${res.wtRateLabel}）：-${fmtYen(res.wtAmount, L)}`);
+          }
+          copyLines.push('-------------------------');
+          copyLines.push(`${d.rowNet}：${fmtYen(res.net, L)}`);
+
+        } else {
+          // Mode 3: Tax Reverse (10% / 8% / Mixed)
+          if (state.revTaxType === 'mixed') {
+            const g10 = parseNumericInput(el.mixedAmount10.value);
+            const g8 = parseNumericInput(el.mixedAmount8.value);
+            hasValidAmount = (g10 + g8) > 0;
+
+            const r10 = calcTaxReverseSingle(g10, 10, state.rounding);
+            const r8 = calcTaxReverseSingle(g8, 8, state.rounding);
+            const totalGross = r10.gross + r8.gross;
+            const totalSub = r10.subtotal + r8.subtotal;
+            const totalTax = r10.tax + r8.tax;
+
+            el.heroResultLabel.textContent = d.resTotalExclMixedLabel;
+            el.heroResultValue.textContent = fmtHeroYen(totalSub, L);
+            el.heroResultSub.textContent = d.taxRevSub(totalGross, totalTax);
+
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowIncl10, fmtYen(r10.gross, L), '10%'));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowExcl10, fmtYen(r10.subtotal, L)));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowTax10, fmtYen(r10.tax, L)));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowIncl8, fmtYen(r8.gross, L), '8%'));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowExcl8, fmtYen(r8.subtotal, L)));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowTax8, fmtYen(r8.tax, L)));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowInclTotal, fmtYen(totalGross, L), '', 'subtotal'));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowTaxTotal, fmtYen(totalTax, L), '', 'subtotal'));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowExclTotal, fmtYen(totalSub, L), '', 'total'));
+
+            copyLines = [
+              d.copyHeaderTax,
+              `[${L === 'ja' ? '10%対象' : '10% Standard'}] ${d.rowIncl} ${fmtYen(r10.gross, L)}（${d.rowExcl} ${fmtYen(r10.subtotal, L)} / ${d.rowTax} ${fmtYen(r10.tax, L)}）`,
+              `[${L === 'ja' ? '8%対象' : '8% Reduced'}] ${d.rowIncl} ${fmtYen(r8.gross, L)}（${d.rowExcl} ${fmtYen(r8.subtotal, L)} / ${d.rowTax} ${fmtYen(r8.tax, L)}）`,
+              '-------------------------',
+              `${d.rowInclTotal}：${fmtYen(totalGross, L)}`,
+              `${d.rowExclTotal}：${fmtYen(totalSub, L)}`,
+              `${d.rowTaxTotal}：${fmtYen(totalTax, L)}`
+            ];
+          } else {
+            const rate = state.revTaxType === '8' ? 8 : 10;
+            const gross = parseNumericInput(el.mainAmount.value);
+            hasValidAmount = gross > 0;
+            const res = calcTaxReverseSingle(gross, rate, state.rounding);
+
+            el.heroResultLabel.textContent = d.resTotalExclLabel;
+            el.heroResultValue.textContent = fmtHeroYen(res.subtotal, L);
+            el.heroResultSub.textContent = d.taxRevSub(res.gross, res.tax);
+
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowIncl, fmtYen(res.gross, L), `${rate}%`, 'subtotal'));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowExcl, fmtYen(res.subtotal, L), '', 'total'));
+            el.breakdownContainer.appendChild(buildBreakdownRow(d.rowTax, fmtYen(res.tax, L), `${rate}%`));
+
+            copyLines = [
+              d.copyHeaderTax,
+              `${d.rowIncl}（${rate}%）：${fmtYen(res.gross, L)}`,
+              `${d.rowExcl}：${fmtYen(res.subtotal, L)}`,
+              `${d.rowTax}（${rate}%）：${fmtYen(res.tax, L)}`
+            ];
+          }
+        }
+
+        // Format copy text cleanly for EN colons as well
+        const formattedText = L === 'en'
+          ? copyLines.map((line) => line.replace(/：/g, ': ').replace(/（/g, ' (').replace(/）/g, ')')).join('\n')
+          : copyLines.join('\n');
+
+        state.lastCopyText = formattedText;
+        el.copyPreview.textContent = formattedText;
+        el.btnCopyBreakdown.disabled = !hasValidAmount;
+      }
+
+      /* =========================================================
+       * Language Switcher
+       * ========================================================= */
+      function applyLanguage(lang) {
+        state.lang = lang;
+        const d = I18N[lang];
+        document.documentElement.lang = lang;
+        document.title = d.pageTitle;
+
+        el.btnLangJa.classList.toggle('active', lang === 'ja');
+        el.btnLangEn.classList.toggle('active', lang === 'en');
+
+        document.querySelectorAll('[data-i18n]').forEach((node) => {
+          const key = node.getAttribute('data-i18n');
+          if (d[key] !== undefined) {
+            if (key === 'heroTitle') {
+              node.innerHTML = d[key];
+            } else {
+              node.textContent = d[key];
+            }
+          }
+        });
+
+        syncVisibilityForMode();
+        updateCalculation();
+      }
+
+      /* =========================================================
+       * Event Listeners
+       * ========================================================= */
+      // Language
+      el.btnLangJa.addEventListener('click', () => {
+        applyLanguage('ja');
+        trackEvent('switch_language', { lang: 'ja' });
+      });
+      el.btnLangEn.addEventListener('click', () => {
+        applyLanguage('en');
+        trackEvent('switch_language', { lang: 'en' });
+      });
+
+      // Mode Tabs
+      el.modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const mode = tab.getAttribute('data-mode');
+          state.mode = mode;
+          el.modeTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          syncVisibilityForMode();
+          updateCalculation();
+          trackEvent('switch_mode', { mode });
+        });
+      });
+
+      // Amount Inputs
+      el.mainAmount.addEventListener('input', updateCalculation);
+      el.mixedAmount10.addEventListener('input', updateCalculation);
+      el.mixedAmount8.addEventListener('input', updateCalculation);
+
+      // Quick Add Buttons
+      el.quickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const add = parseInt(btn.getAttribute('data-add'), 10) || 0;
+          const current = parseNumericInput(el.mainAmount.value);
+          el.mainAmount.value = String(current + add);
+          updateCalculation();
+        });
+      });
+
+      el.btnClearMain.addEventListener('click', () => {
+        el.mainAmount.value = '';
+        updateCalculation();
+        el.mainAmount.focus();
+      });
+
+      // Standard Tax Rate
+      el.taxRateBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.taxRate = parseInt(btn.getAttribute('data-rate'), 10);
+          el.taxRateBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          updateCalculation();
+        });
+      });
+
+      // Reverse Tax Type (10% / 8% / Mixed)
+      el.revTaxTypeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.revTaxType = btn.getAttribute('data-revtype');
+          el.revTaxTypeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          syncVisibilityForMode();
+          updateCalculation();
+        });
+      });
+
+      // Withholding Options
+      el.optWithholding.addEventListener('change', () => {
+        state.wtEnabled = el.optWithholding.checked;
+        syncVisibilityForMode();
+        updateCalculation();
+      });
+
+      el.optOver1M.addEventListener('change', () => {
+        state.autoOver1M = el.optOver1M.checked;
+        updateCalculation();
+      });
+
+      el.wtTargetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.wtTarget = btn.getAttribute('data-target');
+          el.wtTargetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          updateCalculation();
+        });
+      });
+
+      // Rounding
+      el.roundingBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.rounding = btn.getAttribute('data-round');
+          el.roundingBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          updateCalculation();
+        });
+      });
+
+      // Copy Breakdown Button
+      el.btnCopyBreakdown.addEventListener('click', async () => {
+        if (!state.lastCopyText) return;
+        const ok = await copyText(state.lastCopyText);
+        if (ok) {
+          showToast(I18N[state.lang].toastCopied);
+          trackEvent('copy_breakdown', { mode: state.mode, lang: state.lang });
+        } else {
+          showToast(I18N[state.lang].toastCopyFail);
+        }
+      });
+
+      // Track CTA Clicks
+      document.querySelectorAll('.cta-card[data-cta]').forEach((card) => {
+        card.addEventListener('click', () => {
+          trackEvent('cta_click', { target: card.getAttribute('data-cta') });
+        });
+      });
+
+      // Initialize
+      applyLanguage('ja');
+    })();
+  </script>
+</body>
+</html>
